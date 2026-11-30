@@ -45,7 +45,14 @@ static const struct fw_profile FW_PROFILES[] = {
      * ran with. Requires the "GPU memory -1 GiB (base PS5)" game patch (patches/PPSA38500.xml): a base PS5 has ~76 MiB
      * spare after the game's single 6236 MiB block, which is not enough for the display buffers. With that patch a full
      * session ran at 2560x1440, HDR auto-detected: 28.9 real + 28.6 generated fps (docs/base-ps5-11.40). */
-    {0x11400000u, "11.40", 1, 0, 4, 12, 0},
+    /* a base PS5 (Slim) on 10.01 (2026-12-01): the second allocator's GOT slot is already resolved at arm
+     * (0x80028d670, stable across two fwprobe runs), so the fallback is never used; 4 buffers, type 12, no early
+     * region - the same recipe as the 11.40 base PS5 row. Like every base PS5 it has far too little spare after the
+     * game's single 6236 MiB block for the display buffers, so it needs the "GPU memory -1 GiB (base PS5)" game patch
+     * (patches/PPSA38500.xml) and an SF_POOL_BYTES=0 build. The game check also needs "PSSR off" (the backport leaves
+     * the PSSR stub unpatched; applying it makes the fingerprint match FP_HASH exactly). tested = 0 until a full
+     * session runs. */
+    {0x10010000u, "10.01", 0, UINT64_C(0x80028d670), 4, 12, 0},
 };
 static const struct fw_profile FW_GENERIC = {0, "unknown", 0, 0, 4, 12, 0};
 
